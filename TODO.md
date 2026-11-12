@@ -2,7 +2,7 @@
 
 1. get to a point where we can do basic math
     1. lexer is working fine enough currently to get this done
-    2. parser
+    2. parser *
     3. type checking
     4. LLVM IR 
         1. choosing to not do this at the type checking phase in case I decide to do my own code generation, but that seems unlikely 

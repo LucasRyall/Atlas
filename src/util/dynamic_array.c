@@ -7,7 +7,7 @@
 /**
  * initialises a new dynamic array with an anitial capacity
  */
-DynamicArray* init_dynamic_array(size_t capacity) {
+DynamicArray* init_darr(size_t capacity) {
     DynamicArray* darr = malloc(sizeof(DynamicArray));
     darr->length = 0;
     darr->capacity = capacity;
@@ -18,7 +18,7 @@ DynamicArray* init_dynamic_array(size_t capacity) {
 /**
  * add an item to end of array, and reallocate if necessary
  */
-void add(DynamicArray* darr, void* value) {
+void add_darr(DynamicArray* darr, void* value) {
     if (darr->length == darr->capacity) {
         size_t new_capcity = darr->capacity * 2;
         void** old_data = darr->data;
