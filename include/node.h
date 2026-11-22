@@ -5,28 +5,44 @@
 #include "util/dynamic_array.h"
 
 
-typedef struct Node {
+// header for each node
+// TODO if this is only location, we can probably get rid of it
+typedef struct Header {
     Location* loc;
-    
+} Header;
+
+typedef union Node {
+    struct BlockNode {
+        Header* header;
+        DynamicArray* declarations;
+    } BlockNode;
+
+    struct IdentiferNode {
+        Header* header;
+        char* name;
+        //Type type;
+    } IdentiferNode;
+
+    struct StatementNode {
+        Header* header;
+
+    } StatementNode;
+
+    struct FunctionNode {
+        Header* header;
+        //Identifer_Nodes, maybe?
+        DynamicArray* arguments;
+
+    } FunctionNode;
+
+    // if we cannot parse a node for whatever reason we transform it into this
+    struct ErrorNode {
+        Header* header;
+    } ErrorNode;
+
 } Node;
 
-typedef struct IdentiferNode {
-    Node* node;
-    char* name;
-    //Type type;
-} IdentiferNode;
-
-typedef struct StatementNode {
-    Node* node;
-
-} StatementNode;
-
-typedef struct FunctionNode {
-    Node* node;
-    //Identifer_Nodes, maybe?
-    DynamicArray* arguments;
-
-} FunctionNode;
+Header* init_header();
 
 
 #endif

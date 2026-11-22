@@ -2,24 +2,48 @@
 #include "node.h"
 #include "symbol.h"
 #include "token.h"
+#include <stdlib.h>
 
-Scope cur_scope;
+Scope* cur_scope;
 
 void parse_identifier(void) {
     //TODO do some research to see if we need to do anything else
     //cause present me cannot remember
-    add_identifer(&cur_scope, token_view.token);
+    add_identifer(cur_scope, token_view.token);
+    token_view.next_token();
 }   
 
+/**
+ * <Statement> ::= <Identifier>? <Expression> ("," <Expression>)* | "if" <Expression> "then" <Statement> "else" <Statement>
+ */
 void parse_statement(void) {
-    
+    if (token_view.is_match(IF)) {
+        //TODO
+        //
+    } else if (token_view.is_match(IDENTIFIER)) {
+        parse_identifier();
+    }
 
 }
 
+/**
+ * <Function> ::= <Identifier> (<Identifier> ("," <Identifier>)*)* ":" (<Statement> | <PatternMatch>+)
+ */
 void parse_function(void) {
-    //expect functions to start with an identifer
+    // function name
     if (token_view.is_match(IDENTIFIER)) {
         parse_identifier();
+    } else {
+        syntax_error(IDENTIFIER);
+    }
+
+    // arg names
+    if (token_view.is_match(IDENTIFIER)) {
+        parse_identifier();
+        
+        while (token_view.is_match(COMMA)) {
+            parse_identifier();
+        }
     } else {
         syntax_error(IDENTIFIER);
     }
@@ -29,15 +53,15 @@ void parse_function(void) {
         //TODO other options
         parse_statement();
 
-    } else if (token_view.is_match(IDENTIFIER)) {
-        parse_identifier();
-
     } else {
-        syntax_error(IDENTIFIER);
+        syntax_error(COLON);
     }
 }
 
-void parse_declaration(void) {
+/**
+ * <Declaration> ::= "include" "string" | "const" <Identifier> "=" <Expression> | "fn" <Function>
+ */
+Node* parse_declaration(void) {
     if (token_view.is_match(FUNCTION)) {
         token_view.next_token();
         parse_function();
@@ -46,21 +70,23 @@ void parse_declaration(void) {
     }
 }
 
-void parse_block(void) {
+Node* parse_block(void) {
+    Node* block = malloc(sizeof(Node));
+    block->BlockNode.header = init_header();
+    block->BlockNode.declarations = init_darr(1);
     while (token_view.has_next()) {
-        parse_declaration();
+        add_darr(block->BlockNode.declarations, parse_declaration());
     }
+
+    return block;
 }
 
 
 Node* parser(void) {
     // do anything else
     //TODO setup symbol table
-    cur_scope = (Scope) {
-        NULL,
-        NULL,
-    };
-    parse_block();
+    cur_scope = init_scope(NULL, 0);  
+    return parse_block();
 }
 
 

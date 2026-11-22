@@ -29,7 +29,8 @@ this is very much up to changing, but I needed to settle on somehting to get thi
 <Function> ::= <Identifier> (<Identifier> ("," <Identifier>)*)* ":" (<Statement> | <PatternMatch>+)
 <PatternMatch> ::= "|" <Expression> ("," <Expression>)* "->" <Statement>
 <Identifier> ::= [a-zA-Z_][a-zA-Z0-9_]*
-<Statement> ::= <Identifier>? <Expression> ("," <Expression>)* | "if" <Expression> "then" <Statement> "else" <Statement>
+<Statement> ::= <Identifer> (<ExpressionWrapper>)* | <ExpressionWrapper> | "if" <ExpressionWrapper> "then" <Statement> "else" <Statement>
+<ExpressionWrapper> ::= <Expression> | "(" <Expression> ")"
 <Expression> ::= <Factor> ("BINARY_OP" <Expression>)?
 <Factor> ::= "UNARY_OP"? (<Identifier> | <Number>)
 <Number> ::= [0-9]+
