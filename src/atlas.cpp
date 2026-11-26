@@ -1,30 +1,39 @@
 
 #include <cstdlib>
+#include <getopt.h>
 #include <iostream>
-#include "lexer.h"
+#include "token.h"
+#include "parser.h"
+#include <unistd.h>
 
-int main(int argc, char** argv) {
-    if (argc < 2) {
-       exit(1);
-    }
-        
-    TokenStream token_stream {argv[1]};
-    while (token_stream.next().tok != EOF_TOK) {
-        std::cout << "Token: ";
-        std::cout << token_stream.current().tok;
-        std::cout << '\n';
-        std::cout << "Location: ";
-        std::cout << '{';
-        std::cout << token_stream.current().loc.row;
-        std::cout << ',';
-        std::cout << token_stream.current().loc.col;
-        std::cout << '}';
-        std::cout << '\n';
-        if (token_stream.current().tok == NUMBER || token_stream.current().tok == IDENTIFIER) {
-            std::cout << "Value: ";
-            std::cout << token_stream.current().value.value_or("");
-            std::cout << '\n';
+class Args {
+public: 
+    char* filename = NULL; //maybe not great but it'll do
+    bool debug = false;
+    Args(int argc, char** argv) {
+        int opt;
+        while ((opt = getopt(argc, argv, "f:d")) != -1) {
+            switch (opt) {
+                case 'f':
+                    filename = optarg;
+                    break;
+
+                case 'd':
+                    debug = true;
+                    break;
+
+            }
+        }
+        if (filename == NULL) {
+            std::cerr << "No file given to compile\n" << std::flush;
+            exit(1);
         }
     }
+
+};
+
+int main(int argc, char** argv) {
+    Args args {argc, argv};
+    TokenStream token_stream {args.filename};
     return 0;
 }

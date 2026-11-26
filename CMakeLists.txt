@@ -4,7 +4,8 @@ add_executable(atlas)
 target_sources(atlas
     PRIVATE
         src/atlas.cpp
-        src/lexer.cpp
+        src/token.cpp
+        src/parser.cpp
 )
 
 find_package(ctre CONFIG REQUIRED)
