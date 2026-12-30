@@ -1,6 +1,5 @@
-#include "lexer.h"
+#include "token.h"
 #include <fstream>
-#include <iostream>
 #include <optional>
 #include <string>
 #include <ctre.hpp>
@@ -8,7 +7,7 @@
 
 Token TokenStream::get_token() {
     Token tok {};
-    while (curr_line.length() == loc.col) {
+    while ((int) curr_line.length() == loc.col) {
         std::getline(*file, curr_line);
         loc.row++;
         loc.col = 0;
@@ -16,16 +15,10 @@ Token TokenStream::get_token() {
             return {EOF_TOK, loc, std::nullopt};
         }
     }
-    ctre::regex_results<const char *> res;
-    res = ctre::starts_with<"^[\t\n\v\f\r ]*">(&curr_line[loc.col]);
+    //skips all whitespace till next non whitespace char
+    ctre::regex_results<const char *> res = ctre::starts_with<"^[\t\n\v\f\r ]*">(&curr_line[loc.col]);
     loc.col += res.to_string().length();
     switch (curr_line[loc.col]) {
-        //case '\t': case '\n': case '\v': case '\f': case '\r': case ' ':
-            //whitespace, we do not care
-          //  res = ctre::starts_with<"^[\t\n\v\f\r ]*">(&curr_line[loc.col]);
-            //loc.col += res.to_string().length();
-            //break;
-
         case ':':
             tok = {COLON, loc, std::nullopt};
             loc.col++;
